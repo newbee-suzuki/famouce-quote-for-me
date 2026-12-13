@@ -1,6 +1,6 @@
 # Famous Quote Manager
 
-英語の名言をJSONL形式で保存し、PythonのCUIから登録・削除・検索できます。
+英語や日本語など、さまざまな言語の名言をJSONL形式で保存し、PythonのCUIから登録・削除・検索できます。
 外部パッケージは不要です（Python 3.9以上）。
 
 ## データ形式
@@ -13,7 +13,7 @@
 
 - `id`: 登録時に自動生成される一意なID
 - `type`: 現在は `quote`。将来ほかの種類を追加可能
-- `text`: 英語の名言本文
+- `text`: 名言本文（日本語を含むUnicode文字列を保存可能）
 - `author`: 著者
 - `tag`: タグの配列（0件以上）
 
@@ -31,6 +31,7 @@ python quote_manager.py
 
 ```powershell
 python quote_manager.py add --text "Stay hungry, stay foolish." --author "Steve Jobs" --tag life --tag motivation
+python quote_manager.py add --text "敬天愛人。" --author "西郷隆盛" --tag 日本語
 python quote_manager.py list
 python quote_manager.py search hungry
 python quote_manager.py search --author "Steve Jobs"

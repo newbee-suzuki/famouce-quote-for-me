@@ -199,7 +199,7 @@ def _run_interactive(store: QuoteStore) -> int:
         if choice == "0":
             return 0
         if choice == "1":
-            text = input("text (English): ")
+            text = input("text: ")
             author = input("author: ")
             tags = input("tag (カンマ区切り、省略可): ")
             record = store.add(text, author, [tags])
@@ -224,7 +224,7 @@ def _build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command")
 
     add_parser = subparsers.add_parser("add", help="名言を登録")
-    add_parser.add_argument("--text", required=True, help="英語の名言本文")
+    add_parser.add_argument("--text", required=True, help="名言本文（日本語も可）")
     add_parser.add_argument("--author", required=True, help="著者名")
     add_parser.add_argument(
         "--tag", action="append", default=[], help="タグ（複数回またはカンマ区切りで指定可）"
