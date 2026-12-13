@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from quote_manager import QuoteStore
+from quote_manager import DuplicateQuoteError, QuoteStore
 
 
 class QuoteStoreTest(unittest.TestCase):
@@ -34,6 +34,20 @@ class QuoteStoreTest(unittest.TestCase):
     def test_tags_are_trimmed_deduplicated_and_split(self) -> None:
         record = self.store.add("Test quote", "Test Author", ["life, wisdom", "LIFE"])
         self.assertEqual(record["tag"], ["life", "wisdom"])
+
+    def test_duplicate_text_cannot_be_added(self) -> None:
+        original = self.store.add("Knowledge is power.", "Francis Bacon", ["wisdom"])
+
+        with self.assertRaisesRegex(DuplicateQuoteError, original["id"]):
+            self.store.add("Knowledge is power.", "Someone Else", ["knowledge"])
+
+        self.assertEqual(self.store.load(), [original])
+
+    def test_duplicate_check_ignores_case_and_outer_whitespace(self) -> None:
+        self.store.add("Stay hungry, stay foolish.", "Steve Jobs", [])
+
+        with self.assertRaises(DuplicateQuoteError):
+            self.store.add("  STAY HUNGRY, STAY FOOLISH.  ", "Steve Jobs", [])
 
 
 if __name__ == "__main__":

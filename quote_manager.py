@@ -21,6 +21,10 @@ class QuoteStoreError(Exception):
     """データファイルを処理できない場合の例外。"""
 
 
+class DuplicateQuoteError(QuoteStoreError):
+    """同じ本文の名言がすでに登録されている場合の例外。"""
+
+
 class QuoteStore:
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -48,10 +52,18 @@ class QuoteStore:
         return records
 
     def add(self, text: str, author: str, tags: Iterable[str]) -> dict[str, Any]:
+        cleaned_text = _required_value(text, "text")
+        text_key = _text_key(cleaned_text)
+        for existing in self.load():
+            if _text_key(existing["text"]) == text_key:
+                raise DuplicateQuoteError(
+                    f'同じ文章はすでに登録されています。id: {existing["id"]}'
+                )
+
         record = {
             "id": uuid.uuid4().hex[:12],
             "type": "quote",
-            "text": _required_value(text, "text"),
+            "text": cleaned_text,
             "author": _required_value(author, "author"),
             "tag": _normalize_tags(tags),
         }
@@ -150,6 +162,11 @@ def _required_value(value: str, name: str) -> str:
     if not cleaned:
         raise ValueError(f"{name} は空にできません。")
     return cleaned
+
+
+def _text_key(text: str) -> str:
+    """重複判定用に前後の空白と大文字・小文字の違いを吸収する。"""
+    return text.strip().casefold()
 
 
 def _normalize_tags(tags: Iterable[str]) -> list[str]:
